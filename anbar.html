@@ -2362,6 +2362,95 @@ body.light-theme .more-grid-btn {
   border-color: rgba(245, 158, 11, 0.55);
   color: #fde68a;
 }
+.dup-subfilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.dup-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dup-filter-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-right: 2px;
+}
+.dup-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.dup-pill:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text);
+}
+.dup-pill.active-stock {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+}
+.dup-pill.active-out {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+}
+.dup-pill.active-smart {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+}
+.dup-pill-cnt {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+}
+.dup-warn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+.dup-stok-pos { color: #4ade80 !important; }
+.dup-stok-zero { color: #fb7185 !important; }
+body.light-theme .dup-subfilters { background: #f8fafc; border-color: #e2e8f0; }
+body.light-theme .dup-pill { background: #ffffff; color: #475569; border-color: #cbd5e1; }
+body.light-theme .dup-pill.active-stock { background: #dcfce7; color: #15803d; border-color: #86efac; }
+body.light-theme .dup-pill.active-out { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+body.light-theme .dup-pill.active-smart { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+body.light-theme .dup-warn-pill { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+body.light-theme .dup-stok-pos { color: #15803d !important; }
+body.light-theme .dup-stok-zero { color: #be123c !important; }
 .dup-controls-right {
   display: flex;
   flex-wrap: wrap;
@@ -3535,18 +3624,40 @@ body.light-theme .dup-barcode-btn { background: #e0f2fe; color: #0369a1; border-
 
     <div class="dup-toolbar">
       <div class="dup-tabs" id="dupFilterTabs">
-        <button type="button" class="dup-tab active" data-duptab="all" onclick="setDupFilter('all')">Hamısı</button>
-        <button type="button" class="dup-tab" data-duptab="barcode" onclick="setDupFilter('barcode')">Eyni Barkod</button>
-        <button type="button" class="dup-tab" data-duptab="exact" onclick="setDupFilter('exact')">100% Eyni Ad</button>
-        <button type="button" class="dup-tab" data-duptab="fuzzy" onclick="setDupFilter('fuzzy')">Yazı Xətası</button>
+        <button type="button" class="dup-tab active" data-duptab="all" onclick="setDupFilter('all')">Hamısı <span class="dup-pill-cnt" id="dupTabAllCnt">0</span></button>
+        <button type="button" class="dup-tab" data-duptab="barcode" onclick="setDupFilter('barcode')">Eyni Barkod <span class="dup-pill-cnt" id="dupTabBarcodeCnt">0</span></button>
+        <button type="button" class="dup-tab" data-duptab="exact" onclick="setDupFilter('exact')">100% Eyni Ad <span class="dup-pill-cnt" id="dupTabExactCnt">0</span></button>
+        <button type="button" class="dup-tab" data-duptab="fuzzy" onclick="setDupFilter('fuzzy')">Yazı Xətası <span class="dup-pill-cnt" id="dupTabFuzzyCnt">0</span></button>
       </div>
       <div class="dup-controls-right">
         <input type="text" id="dupSearchInput" class="dup-search-inp" placeholder="Qrupda məhsul axtar..." oninput="renderSimilarProductsModal()">
+        <select id="dupSortSelect" class="dup-sens-sel" onchange="setDupSort(this.value)" title="Qrupları sırala">
+          <option value="score" selected>Sıra: Oxşarlıq</option>
+          <option value="stock">Sıra: Cəmi Stok</option>
+          <option value="sales">Sıra: Cəmi Satış</option>
+        </select>
         <select id="dupSensSelect" class="dup-sens-sel" onchange="setDupThreshold(this.value)" title="Oxşarlıq həssaslığı">
           <option value="85">Dəqiq (≥ 85%)</option>
           <option value="78" selected>Balanslı (≥ 78%)</option>
           <option value="70">Geniş (≥ 70%)</option>
         </select>
+      </div>
+    </div>
+
+    <div class="dup-subfilters">
+      <div class="dup-filter-group" id="dupStockFilters">
+        <span class="dup-filter-lbl">Stok:</span>
+        <button type="button" class="dup-pill active-stock" data-dupstock="all" onclick="setDupStockFilter('all')">Hamısı</button>
+        <button type="button" class="dup-pill" data-dupstock="in_stock" onclick="setDupStockFilter('in_stock')">📦 Anbarda Olanlar <span class="dup-pill-cnt" id="dupCntInStock">0</span></button>
+        <button type="button" class="dup-pill" data-dupstock="both_in_stock" onclick="setDupStockFilter('both_in_stock')">⚡ Hər İkisi Stokda <span class="dup-pill-cnt" id="dupCntBothStock">0</span></button>
+        <button type="button" class="dup-pill" data-dupstock="out_of_stock" onclick="setDupStockFilter('out_of_stock')">🚫 Bitənlər (0) <span class="dup-pill-cnt" id="dupCntOutStock">0</span></button>
+      </div>
+      <div class="dup-filter-group" id="dupSmartFilters">
+        <span class="dup-filter-lbl">Əlavə:</span>
+        <button type="button" class="dup-pill" data-dupsmart="price_diff" onclick="toggleDupSmartFilter('price_diff')" title="Qrupda alış və ya satış qiyməti fərqli olanlar">💰 Qiyməti Fərqli <span class="dup-pill-cnt" id="dupCntPriceDiff">0</span></button>
+        <button type="button" class="dup-pill" data-dupsmart="missing_barcode" onclick="toggleDupSmartFilter('missing_barcode')" title="Qrupda barkodu boş qalan mal var">🏷️ Barkodsuz Var <span class="dup-pill-cnt" id="dupCntNoBarcode">0</span></button>
+        <button type="button" class="dup-pill" data-dupsmart="zero_sale" onclick="toggleDupSmartFilter('zero_sale')" title="Qrupda heç satılmamış (0 satışlı) artıq mal var">🛒 0 Satışlı Var <span class="dup-pill-cnt" id="dupCntZeroSale">0</span></button>
+        <button type="button" class="dup-pill" id="btnResetDupFilters" onclick="resetDupFilters()" style="display:none;border-color:rgba(244,63,94,.45);color:#fda4af" title="Bütün oxşar mal filtrlərini sıfırla">✕ Sıfırla</button>
       </div>
     </div>
 
@@ -4603,6 +4714,9 @@ function closePriceSimulatorModal() {
 
 /* ============ OXŞAR / SƏHV YAZILMIŞ MƏHSULLAR ALƏTİ ============ */
 let DUP_FILTER_TYPE = 'all';
+let DUP_STOCK_FILTER = 'all'; // 'all' | 'in_stock' | 'both_in_stock' | 'out_of_stock'
+let DUP_SMART_FILTERS = new Set(); // 'price_diff' | 'missing_barcode' | 'zero_sale'
+let DUP_SORT_BY = 'score'; // 'score' | 'stock' | 'sales'
 let DUP_THRESHOLD = 78;
 let DUP_CACHE_KEY = '';
 let DUP_CACHED_GROUPS = [];
@@ -4976,6 +5090,116 @@ function setDupFilter(type) {
   renderSimilarProductsModal();
 }
 
+function setDupStockFilter(mode) {
+  DUP_STOCK_FILTER = mode || 'all';
+  document.querySelectorAll('#dupStockFilters .dup-pill').forEach(btn => {
+    const m = btn.dataset.dupstock;
+    btn.classList.remove('active-stock', 'active-out');
+    if (m === DUP_STOCK_FILTER) {
+      btn.classList.add(m === 'out_of_stock' ? 'active-out' : 'active-stock');
+    }
+  });
+  renderSimilarProductsModal();
+}
+
+function toggleDupSmartFilter(key) {
+  if (DUP_SMART_FILTERS.has(key)) {
+    DUP_SMART_FILTERS.delete(key);
+  } else {
+    DUP_SMART_FILTERS.add(key);
+  }
+  document.querySelectorAll('#dupSmartFilters .dup-pill[data-dupsmart]').forEach(btn => {
+    btn.classList.toggle('active-smart', DUP_SMART_FILTERS.has(btn.dataset.dupsmart));
+  });
+  renderSimilarProductsModal();
+}
+
+function setDupSort(val) {
+  DUP_SORT_BY = val || 'score';
+  renderSimilarProductsModal();
+}
+
+function resetDupFilters() {
+  DUP_FILTER_TYPE = 'all';
+  DUP_STOCK_FILTER = 'all';
+  DUP_SMART_FILTERS.clear();
+  DUP_SORT_BY = 'score';
+  if ($('dupSearchInput')) $('dupSearchInput').value = '';
+  if ($('dupSortSelect')) $('dupSortSelect').value = 'score';
+  document.querySelectorAll('#dupFilterTabs .dup-tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.duptab === 'all');
+  });
+  document.querySelectorAll('#dupStockFilters .dup-pill').forEach(btn => {
+    btn.classList.remove('active-stock', 'active-out');
+    if (btn.dataset.dupstock === 'all') btn.classList.add('active-stock');
+  });
+  document.querySelectorAll('#dupSmartFilters .dup-pill[data-dupsmart]').forEach(btn => {
+    btn.classList.remove('active-smart');
+  });
+  renderSimilarProductsModal();
+}
+
+function groupHasPriceDiff(g) {
+  if (!g || !g.items || g.items.length < 2) return false;
+  const firstSale = Number(g.items[0].satis_qiymeti || 0);
+  const firstCost = Number(g.items[0].alis_qiymeti || 0);
+  return g.items.some(p =>
+    Math.abs(Number(p.satis_qiymeti || 0) - firstSale) > 0.005 ||
+    Math.abs(Number(p.alis_qiymeti || 0) - firstCost) > 0.005
+  );
+}
+
+function groupHasMissingBarcode(g) {
+  return g.items.some(p => !String(p.barkod || '').trim());
+}
+
+function groupHasZeroSale(g) {
+  return g.items.some(p => (p.sold_count || 0) <= 0);
+}
+
+function getFilteredDupGroups(activeGroups) {
+  const qRaw = ($('dupSearchInput')?.value || '').trim().toLowerCase();
+  const qNorm = normalizeAz(qRaw);
+
+  let filtered = activeGroups.filter(g => {
+    if (DUP_FILTER_TYPE !== 'all' && g.type !== DUP_FILTER_TYPE) return false;
+
+    const inStockCount = g.items.filter(p => (p.stok || 0) > 0).length;
+    if (DUP_STOCK_FILTER === 'in_stock' && inStockCount === 0) return false;
+    if (DUP_STOCK_FILTER === 'both_in_stock' && inStockCount < 2) return false;
+    if (DUP_STOCK_FILTER === 'out_of_stock' && inStockCount > 0) return false;
+
+    if (DUP_SMART_FILTERS.has('price_diff') && !groupHasPriceDiff(g)) return false;
+    if (DUP_SMART_FILTERS.has('missing_barcode') && !groupHasMissingBarcode(g)) return false;
+    if (DUP_SMART_FILTERS.has('zero_sale') && !groupHasZeroSale(g)) return false;
+
+    if (qRaw) {
+      return g.items.some(p => {
+        const name = (p.ad || '').toLowerCase();
+        const barkod = (p.barkod || '').toLowerCase();
+        return name.includes(qRaw) || normalizeAz(name).includes(qNorm) || barkod.includes(qRaw);
+      });
+    }
+    return true;
+  });
+
+  if (DUP_SORT_BY === 'stock') {
+    filtered = filtered.slice().sort((a, b) => {
+      const sA = a.items.reduce((s, p) => s + Math.max(0, p.stok || 0), 0);
+      const sB = b.items.reduce((s, p) => s + Math.max(0, p.stok || 0), 0);
+      return sB - sA;
+    });
+  } else if (DUP_SORT_BY === 'sales') {
+    filtered = filtered.slice().sort((a, b) => {
+      const sA = a.items.reduce((s, p) => s + (p.sold_count || 0), 0);
+      const sB = b.items.reduce((s, p) => s + (p.sold_count || 0), 0);
+      return sB - sA;
+    });
+  }
+
+  return filtered;
+}
+
 function setDupThreshold(val) {
   const num = parseInt(val, 10);
   DUP_THRESHOLD = isNaN(num) ? 78 : num;
@@ -5035,7 +5259,9 @@ function renderSimilarProductsModal() {
   const dismissedActiveCount = allGroups.length - activeGroups.length;
 
   const totalItems = activeGroups.reduce((sum, g) => sum + g.items.length, 0);
-  const exactCount = activeGroups.filter(g => g.type === 'barcode' || g.type === 'exact').length;
+  const barcodeCount = activeGroups.filter(g => g.type === 'barcode').length;
+  const exactOnlyCount = activeGroups.filter(g => g.type === 'exact').length;
+  const exactCount = barcodeCount + exactOnlyCount;
   const fuzzyCount = activeGroups.filter(g => g.type === 'fuzzy').length;
 
   if ($('dupKpiGroups')) $('dupKpiGroups').textContent = `${activeGroups.length} qrup`;
@@ -5043,26 +5269,29 @@ function renderSimilarProductsModal() {
   if ($('dupKpiExact')) $('dupKpiExact').textContent = `${exactCount} qrup`;
   if ($('dupKpiFuzzy')) $('dupKpiFuzzy').textContent = `${fuzzyCount} qrup`;
 
+  // Filtr sayğaclarını yeniləyirik
+  if ($('dupTabAllCnt')) $('dupTabAllCnt').textContent = String(activeGroups.length);
+  if ($('dupTabBarcodeCnt')) $('dupTabBarcodeCnt').textContent = String(barcodeCount);
+  if ($('dupTabExactCnt')) $('dupTabExactCnt').textContent = String(exactOnlyCount);
+  if ($('dupTabFuzzyCnt')) $('dupTabFuzzyCnt').textContent = String(fuzzyCount);
+
+  if ($('dupCntInStock')) $('dupCntInStock').textContent = String(activeGroups.filter(g => g.items.some(p => (p.stok || 0) > 0)).length);
+  if ($('dupCntBothStock')) $('dupCntBothStock').textContent = String(activeGroups.filter(g => g.items.filter(p => (p.stok || 0) > 0).length >= 2).length);
+  if ($('dupCntOutStock')) $('dupCntOutStock').textContent = String(activeGroups.filter(g => g.items.every(p => (p.stok || 0) <= 0)).length);
+  if ($('dupCntPriceDiff')) $('dupCntPriceDiff').textContent = String(activeGroups.filter(groupHasPriceDiff).length);
+  if ($('dupCntNoBarcode')) $('dupCntNoBarcode').textContent = String(activeGroups.filter(groupHasMissingBarcode).length);
+  if ($('dupCntZeroSale')) $('dupCntZeroSale').textContent = String(activeGroups.filter(groupHasZeroSale).length);
+
+  const hasSubFilter = DUP_FILTER_TYPE !== 'all' || DUP_STOCK_FILTER !== 'all' || DUP_SMART_FILTERS.size > 0 || DUP_SORT_BY !== 'score' || (($('dupSearchInput')?.value || '').trim().length > 0);
+  if ($('btnResetDupFilters')) $('btnResetDupFilters').style.display = hasSubFilter ? 'inline-flex' : 'none';
+
   const restoreBtn = $('btnRestoreDismissedDups');
   if (restoreBtn) {
     restoreBtn.style.display = dismissedActiveCount > 0 ? 'inline-flex' : 'none';
     if ($('dismissedDupCount')) $('dismissedDupCount').textContent = String(dismissedActiveCount);
   }
 
-  const qRaw = ($('dupSearchInput')?.value || '').trim().toLowerCase();
-  const qNorm = normalizeAz(qRaw);
-
-  const filtered = activeGroups.filter(g => {
-    if (DUP_FILTER_TYPE !== 'all' && g.type !== DUP_FILTER_TYPE) return false;
-    if (qRaw) {
-      return g.items.some(p => {
-        const name = (p.ad || '').toLowerCase();
-        const barkod = (p.barkod || '').toLowerCase();
-        return name.includes(qRaw) || normalizeAz(name).includes(qNorm) || barkod.includes(qRaw);
-      });
-    }
-    return true;
-  });
+  const filtered = getFilteredDupGroups(activeGroups);
 
   if ($('dupFooterInfo')) {
     $('dupFooterInfo').innerHTML = `Göstərilir: <b>${filtered.length}</b> / ${activeGroups.length} qrup`;
@@ -5091,9 +5320,11 @@ function renderSimilarProductsModal() {
       : (g.type === 'exact' ? '100% Eyni Ad' : `${g.score}% Oxşar Ad`);
     const safeSig = escapeHtml(g.sig).replace(/'/g, '&#39;');
 
+    const hasPriceDiff = groupHasPriceDiff(g);
     const itemsHtml = g.items.map((p, pIdx) => {
       const unit = p.is_kilo ? 'kq' : 'əd';
       const isPrimary = pIdx === 0 && (p.sold_count > 0 || p.stok > 0);
+      const stokCls = (p.stok || 0) > 0 ? 'dup-stok-pos' : 'dup-stok-zero';
       const safeNameAttr = escapeHtml(p.ad || '').replace(/'/g, '&#39;');
       const safeBarkodAttr = escapeHtml(p.barkod || '').replace(/'/g, '&#39;');
       return `
@@ -5103,7 +5334,7 @@ function renderSimilarProductsModal() {
             ${isPrimary ? '<span class="dup-primary-tag">Əsas</span>' : ''}
           </div>
           <div class="dup-item-meta">
-            <span>Stok: <b>${p.stok} ${unit}</b></span>
+            <span>Stok: <b class="${stokCls}">${p.stok} ${unit}</b></span>
             <span>Satılıb: <b>${nf0.format(p.sold_count || 0)} ${unit}</b></span>
             <span>Maya: <b>${money(p.alis_qiymeti)}</b></span>
             <span>Satış: <b>${money(p.satis_qiymeti)}</b></span>
@@ -5125,6 +5356,7 @@ function renderSimilarProductsModal() {
           <div class="dup-group-badges">
             <span style="font-size:11.5px;font-weight:800;color:var(--muted)">#${idx + 1}</span>
             <span class="dup-score-pill ${pillCls}"><i class="fa-solid ${pillIco}"></i> ${pillText}</span>
+            ${hasPriceDiff ? '<span class="dup-warn-pill" title="Bu qrupdakı malların qiymətləri fərqlənir"><i class="fa-solid fa-triangle-exclamation"></i> Qiymət fərqi</span>' : ''}
             <span style="font-size:11.5px;color:var(--muted)">${g.items.length} məhsul</span>
           </div>
           <button type="button" class="dup-dismiss-btn" onclick="dismissDupGroup('${safeSig}')" title="Bu mallar fərqlidir, bir daha göstərmə">
@@ -5144,18 +5376,21 @@ function exportSimilarProductsExcel() {
   const allGroups = findSimilarProductGroups(DUP_THRESHOLD);
   const dismissed = getDismissedDupSet();
   const activeGroups = allGroups.filter(g => !dismissed.has(g.sig));
-  if (!activeGroups.length) {
+  const exportGroups = getFilteredDupGroups(activeGroups);
+  if (!exportGroups.length) {
     showToast("ℹ️ Məlumat Yoxdur", "İxrac ediləcək oxşar məhsul qrupu tapılmadı.", "info");
     return;
   }
 
   const rows = [];
-  activeGroups.forEach((g, idx) => {
+  exportGroups.forEach((g, idx) => {
     const label = g.type === 'barcode' ? 'Eyni Barkod' : (g.type === 'exact' ? '100% Eyni Ad' : `${g.score}% Oxşar`);
+    const priceNote = groupHasPriceDiff(g) ? 'Bəli' : 'Xeyr';
     g.items.forEach(p => {
       rows.push({
         "Qrup №": idx + 1,
         "Uyğunluq": label,
+        "Qiymət Fərqi": priceNote,
         "Məhsul Adı": p.ad,
         "Barkod": p.barkod || "",
         "Qalıq Stok": p.stok,
@@ -5173,7 +5408,7 @@ function exportSimilarProductsExcel() {
   const d = new Date();
   const dateStr = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
   XLSX.writeFile(wb, `oxsar_mehsullar_${dateStr}.xlsx`);
-  showToast("📊 Excel Hazırdır", `${activeGroups.length} qrup uğurla ixrac edildi.`, "insert");
+  showToast("📊 Excel Hazırdır", `${exportGroups.length} qrup uğurla ixrac edildi.`, "insert");
 }
 
 function setSimGlobalDelta(delta) {
