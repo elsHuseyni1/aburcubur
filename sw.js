@@ -1,9 +1,9 @@
 /* =====================================================================
    PAPATYA KASSA & SATIŞ PANELI — SERVICE WORKER (PWA)
-   Versiya: 2.6.6 (High-Speed Cache & Memory Self-Heal)
+   Versiya: 2.7.0 (High-Speed Cache & Memory Self-Heal)
    ===================================================================== */
 
-const CACHE_NAME = 'papatya-kassa-cache-v2-6-6';
+const CACHE_NAME = 'papatya-kassa-cache-v2-7-0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,18 @@ const STATIC_ASSETS = [
   './diaqnostika.html',
   './css/style.css',
   './css/mobile.css',
+  './css/pages/anbar.css',
+  './css/pages/musteriler.css',
+  './css/pages/diaqnostika.css',
+  './js/app-core.js',
+  './js/app-data.js',
+  './js/app-receipt-charts.js',
   './js/app.js',
+  './js/pages/anbar-core.js',
+  './js/pages/anbar-duplicates.js',
+  './js/pages/anbar-table-settings.js',
+  './js/pages/musteriler.js',
+  './js/pages/diaqnostika.js',
   './js/modules/config.js',
   './js/modules/sound.js',
   './js/modules/auth.js',
