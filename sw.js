@@ -1,9 +1,9 @@
 /* =====================================================================
    PAPATYA KASSA & SATIŞ PANELI — SERVICE WORKER (PWA)
-   Versiya: 2.7.0 (High-Speed Cache & Memory Self-Heal)
+   Versiya: 2.7.2 (High-Speed Cache & Memory Self-Heal)
    ===================================================================== */
 
-const CACHE_NAME = 'papatya-kassa-cache-v2-7-0';
+const CACHE_NAME = 'papatya-kassa-cache-v2-7-2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -12,23 +12,31 @@ const STATIC_ASSETS = [
   './diaqnostika.html',
   './css/style.css',
   './css/mobile.css',
-  './css/pages/anbar.css',
+  './css/mobile-modals.css',
+  './css/pages/anbar-layout.css',
+  './css/pages/anbar-filters.css',
+  './css/pages/anbar-modals.css',
+  './css/pages/anbar-theme.css',
+  './css/pages/anbar-mobile.css',
+  './css/pages/anbar-duplicates.css',
   './css/pages/musteriler.css',
   './css/pages/diaqnostika.css',
+  './js/shared-config.js',
   './js/app-core.js',
+  './js/app-auth-settings.js',
   './js/app-data.js',
+  './js/app-charts-top.js',
   './js/app-receipt-charts.js',
   './js/app.js',
   './js/pages/anbar-core.js',
+  './js/pages/anbar-sync-analytics.js',
   './js/pages/anbar-duplicates.js',
-  './js/pages/anbar-table-settings.js',
-  './js/pages/musteriler.js',
+  './js/pages/anbar-duplicates-ui.js',
+  './js/pages/anbar-table.js',
+  './js/pages/anbar-settings.js',
+  './js/pages/musteriler-core.js',
+  './js/pages/musteriler-ui.js',
   './js/pages/diaqnostika.js',
-  './js/modules/config.js',
-  './js/modules/sound.js',
-  './js/modules/auth.js',
-  './js/modules/api.js',
-  './js/modules/export.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',

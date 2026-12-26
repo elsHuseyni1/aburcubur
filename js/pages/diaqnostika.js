@@ -12,9 +12,7 @@ const REPORT = {
   overallScore: 100
 };
 
-// Supabase məlumatları (hazır aktiv URL və Anon açar)
-const DEFAULT_SUPABASE_URL = 'https://zcjthobakvppowerkxmv.supabase.co';
-const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpjanRob2Jha3ZwcG93ZXJreG12Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk3MTQyNzMsImV4cCI6MjEwNTI5MDI3M30.ZLaSVPvowhwv50cv6W6d8AFYmPpPZ7oS5eZAxZzHI1U';
+// DEFAULT_SUPABASE_URL / KEY -> ./js/shared-config.js
 
 function getActiveUrl() {
   try {
