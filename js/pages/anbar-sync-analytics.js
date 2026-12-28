@@ -12,13 +12,16 @@ function initApp() {
     setTimeout(initApp, 250);
     return;
   }
-  initClock();
-  initSound();
-  initTheme();
-  loadNotifications();
+  if (!window.__anbarUiInitDone) {
+    window.__anbarUiInitDone = true;
+    initClock();
+    initSound();
+    initTheme();
+    loadNotifications();
+    initAutoSelfHeal();
+  }
   syncStoreSelectUI();
   updateStoreTitle();
-  initAutoSelfHeal();
 
   if (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true) {
     const el = document.documentElement;
@@ -35,6 +38,10 @@ function initApp() {
 
   try {
     setConnectionStatus('connecting', 'QOŞULUR...');
+    if (supabaseClient && realtimeChannel) {
+      try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+      realtimeChannel = null;
+    }
     supabaseClient = window.supabase.createClient(url, key);
     fetchProducts();
     setupRealtime();

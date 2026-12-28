@@ -1,9 +1,9 @@
 /* =====================================================================
    PAPATYA KASSA & SATIŞ PANELI — SERVICE WORKER (PWA)
-   Versiya: 2.7.2 (High-Speed Cache & Memory Self-Heal)
+   Versiya: 2.7.3 (High-Speed Cache & Memory Self-Heal)
    ===================================================================== */
 
-const CACHE_NAME = 'papatya-kassa-cache-v2-7-2';
+const CACHE_NAME = 'papatya-kassa-cache-v2-7-3';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -175,14 +175,16 @@ self.addEventListener('fetch', event => {
         return networkResponse;
       })
       .catch(async () => {
-        const cached = await caches.match(req);
+        const cached = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
         if (req.headers.get('accept') && req.headers.get('accept').includes('text/html')) {
           return (await caches.match('./index.html')) ||
                  (await caches.match('./anbar.html')) ||
                  (await caches.match('./musteriler.html')) ||
-                 (await caches.match('./'));
+                 (await caches.match('./')) ||
+                 new Response('Offline', { status: 503, statusText: 'Offline' });
         }
+        return new Response('', { status: 503, statusText: 'Offline' });
       })
   );
 });

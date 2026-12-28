@@ -143,12 +143,14 @@ function renderTable() {
 
     const waPhone = formatPhoneForWa(c.telefon);
     const waLink = waPhone && c.cari_borc > 0 ? getWaLink(c.ad_soyad, c.cari_borc, waPhone) : '';
+    const safeTelHref = String(c.telefon || '').replace(/[^0-9+\-\s()]/g, '');
+    const safeTelText = escapeHtml(c.telefon);
 
     return `
       <tr class="${rowStatusCls}">
         <td class="td-musteri-adi" data-label="Müştəri"><span class="customer-name-txt">${escapeHtml(c.ad_soyad)}</span></td>
         <td class="td-tel" data-label="Telefon">
-          ${c.telefon ? `<a href="tel:${c.telefon}" style="color:inherit;text-decoration:none"><i class="fa-solid fa-phone" style="font-size:10px;margin-right:4px;color:#38bdf8"></i>${c.telefon}</a>` : '—'}
+          ${c.telefon ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color:inherit;text-decoration:none"><i class="fa-solid fa-phone" style="font-size:10px;margin-right:4px;color:#38bdf8"></i>${safeTelText}</a>` : '—'}
         </td>
         <td class="td-unvan" data-label="Ünvan">${escapeHtml(c.unvan) || '—'}</td>
         <td class="td-limit" data-label="Kredit Limiti">${money(c.limit_meblegi)}</td>
@@ -164,7 +166,7 @@ function renderTable() {
             </a>
           ` : ''}
           ${c.telefon ? `
-            <a href="tel:${c.telefon}" class="chip btn-call" title="Zəng et">
+            <a href="tel:${escapeHtml(safeTelHref)}" class="chip btn-call" title="Zəng et">
               <i class="fa-solid fa-phone"></i> Zəng
             </a>
           ` : (waLink ? '' : '—')}
@@ -276,12 +278,12 @@ async function testSupabaseConnection() {
       const err = await resp.text();
       resDiv.style.background = 'rgba(251,113,133,.15)';
       resDiv.style.color = '#fda4af';
-      resDiv.innerHTML = `❌ Xəta (${resp.status}): ${err.substring(0, 120)}`;
+      resDiv.textContent = `❌ Xəta (${resp.status}): ${err.substring(0, 120)}`;
     }
   } catch (e) {
     resDiv.style.background = 'rgba(251,113,133,.15)';
     resDiv.style.color = '#fda4af';
-    resDiv.innerHTML = `❌ Şəbəkə xətası: ${e.message}`;
+    resDiv.textContent = `❌ Şəbəkə xətası: ${e.message}`;
   }
 }
 
@@ -300,6 +302,7 @@ function saveSettings() {
     }
   }
 
+  sessionStorage.setItem('kassa_session_profile', matchedProfile);
   localStorage.setItem('kassa_active_profile', matchedProfile);
   localStorage.setItem('kassa_store_name', name);
   if (pwaName) {
@@ -311,8 +314,11 @@ function saveSettings() {
   }
   localStorage.setItem('kassa_supabase_url', url);
   localStorage.setItem('kassa_supabase_key', key);
-  localStorage.setItem('kassa_custom_password', pwd);
-  localStorage.setItem('kassa_auth_token', pwd);
+  if (pwd) {
+    localStorage.setItem('kassa_custom_password', pwd);
+  } else {
+    localStorage.removeItem('kassa_custom_password');
+  }
 
   syncStoreSelectUI();
   updateStoreTitle();
@@ -405,7 +411,11 @@ async function confirmDeleteCategory() {
     passOk = true;
   } else {
     try {
-      const email = localStorage.getItem('kassa_auth_email');
+      let email = localStorage.getItem('kassa_auth_email');
+      if (!email && supabaseClient && supabaseClient.auth) {
+        const { data: uData } = await supabaseClient.auth.getUser();
+        email = uData?.user?.email || '';
+      }
       if (email && supabaseClient) {
         const { error } = await supabaseClient.auth.signInWithPassword({ email, password: entered });
         if (!error) passOk = true;
@@ -588,7 +598,7 @@ function initAutoSelfHeal() {
     const isLongUptime = uptimeHours >= 24 && idleMinutes >= 30;
     const isNightAutoHeal = isNightTime && uptimeHours >= 6 && idleMinutes >= 20;
 
-    const isModalOpen = document.querySelector('.modal:not(.hidden), .sheet:not(.hidden)');
+    const isModalOpen = document.querySelector('.modal-overlay:not(.hidden), .modal-backdrop:not(.hidden), .more-sheet.show');
 
     if ((isLongUptime || isNightAutoHeal) && !isModalOpen) {
       console.log('🔄 Auto Self-Heal: Yaddaş və keş avtomatik sıfırlanır...');

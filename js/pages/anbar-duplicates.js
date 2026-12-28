@@ -529,7 +529,7 @@ function focusProductInMainTable(query) {
   filterVahid = 'Hamisi';
   filterOnlyFavorites = false;
   filterOnlyZiyanli = false;
-  filterShowDeactivated = true;
+  filterShowDeactivated = false;
   filterAndRender();
   const sec = $('secTable');
   if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -138,6 +138,10 @@ function switchStoreProfile(profileId, triggerReload = true) {
     profileId = 'papatya2';
   }
 
+  if (typeof supabaseClient !== 'undefined' && supabaseClient && typeof realtimeChannel !== 'undefined' && realtimeChannel) {
+    try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+    realtimeChannel = null;
+  }
   supabaseClient = null;
   if (typeof SALES_CACHE !== 'undefined') SALES_CACHE.clear();
   sessionStorage.setItem('kassa_session_profile', profileId);

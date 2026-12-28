@@ -177,6 +177,7 @@ function onSortOrderChange(val) {
 }
 
 function resetAllFilters() {
+  currentFilter = 'all';
   filterVahid = 'Hamisi';
   filterStok = 'Hamisi';
   filterSortOrder = 'created_desc';
@@ -256,13 +257,21 @@ async function toggleProductFavorite(id, currentStatus, event) {
 
   try {
     if (supabaseClient) {
-      await supabaseClient.from('mehsullar').update({
+      const { error } = await supabaseClient.from('mehsullar').update({
         is_favorite: newStatus,
         son_yenilenme_tarixi: new Date().toISOString()
       }).eq('id', id);
+      if (error) {
+        if (prod) prod.is_favorite = currentStatus;
+        filterAndRender();
+        showToast("⚠️ Ulduz Yenilənmədi", error.message || "Supabase yeniləmə xətası", "info");
+        return;
+      }
     }
     showToast(newStatus ? "⭐ Ulduz Əlavə Edildi" : "Ulduz Çıxarıldı", "Məhsul statusu yeniləndi", "update");
   } catch(err) {
+    if (prod) prod.is_favorite = currentStatus;
+    filterAndRender();
     console.warn("Favorit statusu saxlanılarkən qeyd:", err);
   }
 }
@@ -367,7 +376,8 @@ function filterAndRender() {
       const rawDate = p.yaradilma_tarixi || p.created_at || p.son_yenilenme_tarixi;
       if (rawDate) {
         try {
-          const prodDateStr = new Date(rawDate).toISOString().slice(0, 10);
+          const dt = new Date(rawDate);
+          const prodDateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
           if (filterStartDate && prodDateStr < filterStartDate) return false;
           if (filterEndDate && prodDateStr > filterEndDate) return false;
         } catch(e) {}
@@ -560,7 +570,8 @@ function renderTable() {
   tbody.innerHTML = rowsToRender.map(p => {
     const unit = p.is_kilo ? 'kq' : 'əd';
     const prodName = p.ad || p.mehsul_adi || (p.raw && (p.raw.ad || p.raw.mehsul_adi || p.raw.name)) || 'Adsız məhsul';
-    const starBtnHtml = `<button type="button" class="btn-star ${p.is_favorite ? 'starred' : ''}" onclick="toggleProductFavorite('${p.id}', ${p.is_favorite}, event)" title="${p.is_favorite ? 'Ulduzlu (Sürətli) məhsul' : 'Ulduz əlavə et'}"><i class="${p.is_favorite ? 'fa-solid' : 'fa-regular'} fa-star"></i></button>`;
+    const safeIdAttr = escapeHtml(String(p.id || '')).replace(/'/g, '&#39;');
+    const starBtnHtml = `<button type="button" class="btn-star ${p.is_favorite ? 'starred' : ''}" onclick="toggleProductFavorite('${safeIdAttr}', ${!!p.is_favorite}, event)" title="${p.is_favorite ? 'Ulduzlu (Sürətli) məhsul' : 'Ulduz əlavə et'}"><i class="${p.is_favorite ? 'fa-solid' : 'fa-regular'} fa-star"></i></button>`;
     const deactiveBadgeHtml = !p.is_active ? `<span class="badge-deactive" style="margin-left:6px;font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(148,163,184,.15);color:#94a3b8;border:1px solid rgba(148,163,184,.3)"><i class="fa-solid fa-eye-slash"></i> Deaktiv</span>` : '';
 
     const idleDays = p.idle_days;
@@ -638,9 +649,9 @@ function renderTable() {
           </td>
           <td class="td-unit-profit" data-label="Tək / Cəmi Qazanc">
             <div class="mob-combo">
-              <span class="c-unit">+${money(p.unit_profit)}</span>
+              <span class="c-unit">${p.unit_profit >= 0 ? '+' : ''}${money(p.unit_profit)}</span>
               <span class="c-slash">/</span>
-              <span class="c-total">+${money(p.total_profit)}</span>
+              <span class="c-total">${p.total_profit >= 0 ? '+' : ''}${money(p.total_profit)}</span>
             </div>
           </td>
         </tr>
@@ -667,11 +678,11 @@ function renderTable() {
         </td>
         <td class="td-maya">${money(p.alis_qiymeti)}</td>
         <td class="td-satis">${money(p.satis_qiymeti)}</td>
-        <td class="td-unit-profit">+${money(p.unit_profit)}</td>
+        <td class="td-unit-profit">${p.unit_profit >= 0 ? '+' : ''}${money(p.unit_profit)}</td>
         <td class="td-margin ${marginClass}">% ${p.margin.toFixed(0)}</td>
         <td class="td-stok">${p.stok} ${unit}</td>
         <td class="td-total-cost">${money(p.total_cost)}</td>
-        <td class="td-total-profit">+${money(p.total_profit)}</td>
+        <td class="td-total-profit">${p.total_profit >= 0 ? '+' : ''}${money(p.total_profit)}</td>
         <td class="td-status" style="text-align:center">${statusHtml}</td>
       </tr>
     `;

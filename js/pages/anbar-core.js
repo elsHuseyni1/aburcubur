@@ -1,4 +1,5 @@
 // STORE_PROFILES -> ./js/shared-config.js
+const $ = id => document.getElementById(id);
 
 function getActivePassword() {
   return localStorage.getItem('kassa_custom_password') || '';
@@ -30,15 +31,15 @@ function getActiveProfileId() {
   if (currentHref.includes('papatya2') || currentHref.includes('papatya')) return 'papatya2';
   if (currentHref.includes('aburcubur')) return 'aburcubur';
 
-  // 4. Default olaraq Abur Çubur
-  return 'aburcubur';
+  // 4. Default olaraq Papatya 2 (index.html ilə eyni)
+  return 'papatya2';
 }
 
 function getActiveSupabaseUrl() {
   const pid = getActiveProfileId();
   if (STORE_PROFILES[pid]) return STORE_PROFILES[pid].url;
   const saved = (localStorage.getItem('kassa_supabase_url') || '').trim().replace(/\/+$/, '');
-  return saved || STORE_PROFILES['aburcubur'].url;
+  return saved || STORE_PROFILES['papatya2'].url;
 }
 
 function getActiveSupabaseKey() {
@@ -46,10 +47,6 @@ function getActiveSupabaseKey() {
   if (STORE_PROFILES[pid]) return STORE_PROFILES[pid].key;
   const saved = (localStorage.getItem('kassa_supabase_key') || '').trim();
   return saved || STORE_PROFILES['aburcubur'].key;
-}
-
-function getActivePassword() {
-  return localStorage.getItem('kassa_custom_password') || '';
 }
 
 function getActiveStoreName() {
@@ -136,7 +133,6 @@ function selectProfileInModal(profileId) {
   syncStoreSelectUI();
 }
 
-const $ = id => document.getElementById(id);
 const pad = n => (n < 10 ? '0' + n : '' + n);
 const nf2 = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const nf0 = new Intl.NumberFormat('ru-RU');
@@ -299,13 +295,22 @@ function checkAuth() {
   }
 }
 
-function verifyPassword() {
+async function verifyPassword() {
   const entered = ($('passwordInput')?.value || '').trim();
   const currentPassword = getActivePassword();
   let ok = false;
 
   if (currentPassword && entered === currentPassword) {
     ok = true;
+  } else if (entered && window.supabase) {
+    try {
+      const sb = window.supabase.createClient(getActiveSupabaseUrl(), getActiveSupabaseKey());
+      const { data: sess } = await sb.auth.getSession();
+      if (sess?.session?.user?.email) {
+        const { error } = await sb.auth.signInWithPassword({ email: sess.session.user.email, password: entered });
+        if (!error) ok = true;
+      }
+    } catch (e) {}
   }
 
   if (ok) {
@@ -318,14 +323,21 @@ function verifyPassword() {
     if ($('passwordInput')) $('passwordInput').disabled = true;
     initApp();
   } else {
-    if ($('authError')) $('authError').style.display = 'block';
+    if ($('authError')) {
+      $('authError').style.display = 'block';
+      if (!currentPassword) {
+        $('authError').textContent = '❌ Zəhmət olmasa əvvəlcə Əsas Paneldən (index.html) daxil olun.';
+      }
+    }
   }
 }
 
 function logout() {
   if (confirm("Paneldən çıxmaq istəyirsiniz?")) {
+    try { if (supabaseClient && supabaseClient.auth) supabaseClient.auth.signOut().catch(() => {}); } catch (e) {}
     localStorage.removeItem('kassa_auth_token');
     localStorage.removeItem('kassa_remember_login');
+    Object.keys(localStorage).forEach(k => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
     location.reload();
   }
 }
@@ -348,12 +360,13 @@ function showToast(title, msg, type = 'insert') {
   tIco.className = 'toast-ico ' + type;
   if (type === 'insert') tIco.innerHTML = '<i class="fa-solid fa-box-open"></i>';
   else if (type === 'update') tIco.innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+  else if (type === 'info') tIco.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
   else tIco.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
 
-  playChime(type);
-
-  // Bildirişlər siyahısına əlavə et
-  addNotification(title, msg, type);
+  if (type !== 'info') {
+    playChime(type);
+    addNotification(title, msg, type);
+  }
 
   toast.classList.add('show');
   clearTimeout(toastTimer);
@@ -408,13 +421,14 @@ function renderNotificationList() {
     list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px"><i class="fa-regular fa-bell-slash" style="font-size:24px;margin-bottom:8px;display:block"></i>Heç bir bildiriş yoxdur</div>`;
     return;
   }
+  const escNotif = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   list.innerHTML = notifications.map(n => `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line-2)">
       <div>
-        <div style="font-size:13px;font-weight:700">${n.title}</div>
-        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${n.msg}</div>
+        <div style="font-size:13px;font-weight:700">${escNotif(n.title)}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${escNotif(n.msg)}</div>
       </div>
-      <div style="font-size:10.5px;color:var(--muted);flex:none">${n.time}</div>
+      <div style="font-size:10.5px;color:var(--muted);flex:none">${escNotif(n.time)}</div>
     </div>
   `).join('');
 }

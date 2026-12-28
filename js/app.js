@@ -743,7 +743,7 @@ function initAutoSelfHeal() {
     const isLongUptime = uptimeHours >= 24 && idleMinutes >= 30;
     const isNightAutoHeal = isNightTime && uptimeHours >= 6 && idleMinutes >= 20;
 
-    const isModalOpen = document.querySelector('.modal:not(.hidden), .sheet:not(.hidden)');
+    const isModalOpen = document.querySelector('.modal-backdrop:not(.hidden), .modal-overlay:not(.hidden), .more-sheet.show');
 
     if ((isLongUptime || isNightAutoHeal) && !isModalOpen) {
       console.log('🔄 Auto Self-Heal: Yaddaş və keş avtomatik sıfırlanır...');

@@ -40,9 +40,10 @@ function openReceiptModal(saleId) {
   const isDefaultMusteri = !rawMusteri || rawMusteri.toLowerCase() === 'standart alıcı' || rawMusteri.toLowerCase() === 'nəğd müştəri' || rawMusteri.toLowerCase() === 'negd musteri';
   const displayMusteri = isDefaultMusteri ? '' : rawMusteri;
 
+  const activeStoreName = (typeof getActiveStoreName === 'function' ? getActiveStoreName() : '') || 'Papatya';
   currentReceiptData = {
     receiptId: first.id,
-    storeName: 'Papatya',
+    storeName: activeStoreName,
     tarix: first.tarix,
     saat: first.saat,
     musteri: displayMusteri,
@@ -56,7 +57,7 @@ function openReceiptModal(saleId) {
 
   // Çek məlumatlarını doldururuq
   const storeEl = $('rcptStoreName');
-  if (storeEl) storeEl.textContent = 'Papatya';
+  if (storeEl) storeEl.textContent = activeStoreName;
 
   const numEl = $('rcptNumber');
   if (numEl) numEl.textContent = '#' + currentReceiptData.receiptId;
@@ -123,7 +124,7 @@ function shareReceiptWhatsApp() {
   if (!currentReceiptData) return;
   const d = currentReceiptData;
   
-  let msg = `🧾 *PAPATYA*\n`;
+  let msg = `🧾 *${(d.storeName || 'PAPATYA').toUpperCase()}*\n`;
   msg += `--------------------------------\n`;
   msg += `🔢 *Qəbz №:* #${d.receiptId}\n`;
   msg += `📅 *Tarix:* ${d.tarix.split('-').reverse().join('.')}  ⏰ *Saat:* ${d.saat}\n`;
@@ -286,7 +287,7 @@ function renderTable(rows){
     } else if (s.musteri) {
       musteriCell = `
         <div class="musteri">
-          <span class="avatar ${s.nov === 'nisye' ? '' : 'neg'}">${initials(s.musteri)}</span>
+          <span class="avatar ${s.nov === 'nisye' ? '' : 'neg'}">${escapeHtml(initials(s.musteri))}</span>
           <div>
             <span class="mname">${escapeHtml(s.musteri)}</span>
             ${s.nov === 'nisye' ? `<span style="display:block;font-size:10px;color:#c084fc;font-weight:600">Nisyə${borc > 0 ? ' • Borc: ' + money(borc) : ''}</span>` : ''}
@@ -341,7 +342,7 @@ function renderTable(rows){
               </div>
               <div class="mob-id-btn-grp">
                 <span class="tid" title="${escapeHtml(rawIdStr)}">#${escapeHtml(shortId)}</span>
-                <button type="button" class="row-receipt-btn" onclick="openReceiptModal('${s.id}')" title="Kassa çekinə bax və paylaş">
+                <button type="button" class="row-receipt-btn" onclick="openReceiptModal(${escapeHtml(JSON.stringify(String(s.id ?? '')))})" title="Kassa çekinə bax və paylaş">
                   <i class="fa-solid fa-receipt"></i> Çek
                 </button>
               </div>
@@ -390,8 +391,8 @@ function renderTable(rows){
               <span class="t">${s.saat}</span>
             </div>
             <div class="td-id-row">
-              <span class="tid">${s.id}</span>
-              <button type="button" class="row-receipt-btn" onclick="openReceiptModal('${s.id}')" title="Kassa çekinə bax və paylaş">
+              <span class="tid">${escapeHtml(s.id)}</span>
+              <button type="button" class="row-receipt-btn" onclick="openReceiptModal(${escapeHtml(JSON.stringify(String(s.id ?? '')))})" title="Kassa çekinə bax və paylaş">
                 <i class="fa-solid fa-receipt"></i> Çek
               </button>
             </div>
@@ -500,7 +501,7 @@ function openLossModal() {
                 : '<span class="leak-tag zero-tag"><i class="fa-solid fa-circle-minus"></i> 0 qazanc</span>'}
             </td>
             <td>
-              <button type="button" class="row-receipt-btn" onclick="closeLossModal(); openReceiptModal('${s.id}')" title="Çekə bax">
+              <button type="button" class="row-receipt-btn" onclick="closeLossModal(); openReceiptModal(${escapeHtml(JSON.stringify(String(s.id ?? '')))})" title="Çekə bax">
                 <i class="fa-solid fa-receipt"></i>
               </button>
             </td>

@@ -60,7 +60,7 @@ async function checkAuth() {
   const currentPassword = getActivePassword();
 
   // Əgər Supabase Auth sessiyası aktivdirsə və ya lokal fərdi şifrə yadda saxlanılıbsa
-  if (hasValidSession || (isRemembered && currentPassword && savedAuth === 'session_' + currentPassword)) {
+  if (hasValidSession || (isRemembered && currentPassword && (savedAuth === 'session_authenticated' || savedAuth === 'session_' + currentPassword))) {
     const authScr = $('authScreen');
     if (authScr) authScr.classList.add('hidden');
     const pInput = $('passwordInput');
@@ -214,7 +214,7 @@ async function verifyPassword() {
       if (errorEl) {
         errorEl.style.display = 'block';
         const displayErr = serverErrorMessage || 'Şifrə və ya email yanlışdır! Yenidən yoxlayın.';
-        errorEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${displayErr}`;
+        errorEl.textContent = '⚠️ ' + displayErr;
       }
       if (box) {
         box.classList.remove('shake');
@@ -226,7 +226,7 @@ async function verifyPassword() {
     console.error("verifyPassword ümumi xəta:", err);
     if (errorEl) {
       errorEl.style.display = 'block';
-      errorEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Xəta: ${err.message || 'Giriş uğursuz oldu'}`;
+      errorEl.textContent = '⚠️ Xəta: ' + (err.message || 'Giriş uğursuz oldu');
     }
   } finally {
     // Düymə HƏR BİR HALDA açılır və ilkin halına qayıdır (donub qala bilməz)
@@ -422,14 +422,14 @@ async function testSupabaseInHtml() {
         resDiv.style.background = isLight ? 'rgba(239,68,68,.12)' : 'rgba(251,113,133,.12)';
         resDiv.style.border = isLight ? '1px solid rgba(239,68,68,.3)' : '1px solid rgba(251,113,133,.3)';
         resDiv.style.color = isLight ? '#dc2626' : '#fda4af';
-        resDiv.innerHTML = `❌ <b>Xəta (${resp.status}):</b> ${errText.substring(0, 140)}`;
+        resDiv.textContent = `❌ Xəta (${resp.status}): ${errText.substring(0, 140)}`;
       }
     }
   } catch (err) {
     resDiv.style.background = isLight ? 'rgba(239,68,68,.12)' : 'rgba(251,113,133,.12)';
     resDiv.style.border = isLight ? '1px solid rgba(239,68,68,.3)' : '1px solid rgba(251,113,133,.3)';
     resDiv.style.color = isLight ? '#dc2626' : '#fda4af';
-    resDiv.innerHTML = `❌ <b>Şəbəkə Xətası:</b> URL-i və ya internet bağlantınızı yoxlayın (${err.message})`;
+    resDiv.textContent = `❌ Şəbəkə Xətası: URL-i və ya internet bağlantınızı yoxlayın (${err.message})`;
   }
 }
 
@@ -453,6 +453,15 @@ function saveSettingsFromModal() {
     }
   }
 
+  // Köhnə Realtime bağlantısını bağla və yeni Supabase klientinin yaradılmasını təmin et
+  if (typeof supabaseClient !== 'undefined' && supabaseClient && typeof realtimeChannel !== 'undefined' && realtimeChannel) {
+    try { supabaseClient.removeChannel(realtimeChannel); } catch (e) {}
+    realtimeChannel = null;
+  }
+  supabaseClient = null;
+  if (typeof SALES_CACHE !== 'undefined') SALES_CACHE.clear();
+
+  sessionStorage.setItem('kassa_session_profile', matchedProfile);
   localStorage.setItem('kassa_active_profile', matchedProfile);
   localStorage.setItem('kassa_store_name', storeName);
   if (pwaName) {
@@ -464,8 +473,11 @@ function saveSettingsFromModal() {
   }
   localStorage.setItem('kassa_supabase_url', url);
   localStorage.setItem('kassa_supabase_key', key);
-  localStorage.setItem('kassa_custom_password', pwd);
-  localStorage.setItem('kassa_auth_token', pwd);
+  if (pwd) {
+    localStorage.setItem('kassa_custom_password', pwd);
+  } else {
+    localStorage.removeItem('kassa_custom_password');
+  }
 
   syncStoreSelectUI();
   updateStoreTitle();

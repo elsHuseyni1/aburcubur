@@ -67,15 +67,16 @@ function renderSimilarProductsModal() {
     const pillText = g.type === 'barcode'
       ? 'Eyni Barkod (100%)'
       : (g.type === 'exact' ? '100% Eyni Ad' : `${g.score}% Oxşar Ad`);
-    const safeSig = escapeHtml(g.sig).replace(/'/g, '&#39;');
+    const jsArg = s => escapeHtml(JSON.stringify(String(s ?? '')));
+    const safeSigArg = jsArg(g.sig);
 
     const hasPriceDiff = groupHasPriceDiff(g);
     const itemsHtml = g.items.map((p, pIdx) => {
       const unit = p.is_kilo ? 'kq' : 'əd';
       const isPrimary = pIdx === 0 && (p.sold_count > 0 || p.stok > 0);
       const stokCls = (p.stok || 0) > 0 ? 'dup-stok-pos' : 'dup-stok-zero';
-      const safeNameAttr = escapeHtml(p.ad || '').replace(/'/g, '&#39;');
-      const safeBarkodAttr = escapeHtml(p.barkod || '').replace(/'/g, '&#39;');
+      const safeNameArg = jsArg(p.ad || '');
+      const safeBarkodArg = jsArg(p.barkod || '');
       return `
         <div class="dup-item-box ${isPrimary ? 'is-primary' : ''}">
           <div class="dup-item-top">
@@ -90,9 +91,9 @@ function renderSimilarProductsModal() {
           </div>
           <div class="dup-item-foot">
             ${p.barkod
-              ? `<div style="display:inline-flex;align-items:center;gap:5px"><button type="button" class="dup-barcode-btn" onclick="copyDupBarcode('${safeBarkodAttr}')" title="Barkodu kopyala"><i class="fa-solid fa-barcode"></i> ${escapeHtml(p.barkod)}</button><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(String(p.barkod).trim())}" target="_blank" rel="noopener noreferrer" class="barcode-gimg-btn" title="Barkodla Google Şəkillərdə axtar" onclick="event.stopPropagation()"><i class="fa-regular fa-image"></i></a></div>`
+              ? `<div style="display:inline-flex;align-items:center;gap:5px"><button type="button" class="dup-barcode-btn" onclick="copyDupBarcode(${safeBarkodArg})" title="Barkodu kopyala"><i class="fa-solid fa-barcode"></i> ${escapeHtml(p.barkod)}</button><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(String(p.barkod).trim())}" target="_blank" rel="noopener noreferrer" class="barcode-gimg-btn" title="Barkodla Google Şəkillərdə axtar" onclick="event.stopPropagation()"><i class="fa-regular fa-image"></i></a></div>`
               : `<span style="font-size:11px;color:var(--muted)">Barkod yoxdur</span>`}
-            <button type="button" class="dup-show-btn" onclick="focusProductInMainTable('${safeNameAttr}')" title="Əsas cədvəldə göstər">
+            <button type="button" class="dup-show-btn" onclick="focusProductInMainTable(${safeNameArg})" title="Əsas cədvəldə göstər">
               <i class="fa-solid fa-magnifying-glass"></i> Cədvəldə bax
             </button>
           </div>
@@ -108,7 +109,7 @@ function renderSimilarProductsModal() {
             ${hasPriceDiff ? '<span class="dup-warn-pill" title="Bu qrupdakı malların qiymətləri fərqlənir"><i class="fa-solid fa-triangle-exclamation"></i> Qiymət fərqi</span>' : ''}
             <span style="font-size:11.5px;color:var(--muted)">${g.items.length} məhsul</span>
           </div>
-          <button type="button" class="dup-dismiss-btn" onclick="dismissDupGroup('${safeSig}')" title="Bu mallar fərqlidir, bir daha göstərmə">
+          <button type="button" class="dup-dismiss-btn" onclick="dismissDupGroup(${safeSigArg})" title="Bu mallar fərqlidir, bir daha göstərmə">
             <i class="fa-solid fa-eye-slash"></i> Fərqlidir (Gizlət)
           </button>
         </div>
@@ -339,6 +340,7 @@ function renderPriceSimulator() {
     const deltaStr = (delta >= 0 ? '+' : '') + delta.toFixed(2);
     const deltaCls = delta > 0 ? 'pos' : (delta < 0 ? 'neg' : '');
     const isOverridden = SIM_STATE.customOverrides[p.id] !== undefined;
+    const safeIdArg = escapeHtml(JSON.stringify(String(p.id ?? '')));
 
     return `
       <tr>
@@ -352,10 +354,10 @@ function renderPriceSimulator() {
         <td style="text-align:right;font-weight:800;color:#38bdf8">${nf0.format(p.sold_count)} <span style="font-size:10.5px;color:var(--muted)">${unit}</span></td>
         <td style="text-align:center">
           <div class="row-stepper">
-            <button type="button" class="row-step-btn" onclick="adjustProductDelta('${p.id}', -0.05)" title="-0.05 ₼">-</button>
-            <input type="text" class="row-step-inp ${deltaCls}" value="${deltaStr}" onchange="setProductDelta('${p.id}', this.value)" title="Qiymət fərqi">
-            <button type="button" class="row-step-btn" onclick="adjustProductDelta('${p.id}', 0.05)" title="+0.05 ₼">+</button>
-            ${isOverridden ? `<button type="button" class="row-reset-btn" onclick="resetProductDelta('${p.id}')" title="İlkin vəziyyətə qaytar"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
+            <button type="button" class="row-step-btn" onclick="adjustProductDelta(${safeIdArg}, -0.05)" title="-0.05 ₼">-</button>
+            <input type="text" class="row-step-inp ${deltaCls}" value="${deltaStr}" onchange="setProductDelta(${safeIdArg}, this.value)" title="Qiymət fərqi">
+            <button type="button" class="row-step-btn" onclick="adjustProductDelta(${safeIdArg}, 0.05)" title="+0.05 ₼">+</button>
+            ${isOverridden ? `<button type="button" class="row-reset-btn" onclick="resetProductDelta(${safeIdArg})" title="İlkin vəziyyətə qaytar"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
           </div>
         </td>
         <td style="text-align:right;font-weight:800;color:#22d3ee">${money(newPrice)}</td>
@@ -375,7 +377,7 @@ function renderPriceSimulator() {
           </span>
         </td>
         <td style="text-align:center">
-          ${isOverridden ? `<button type="button" class="row-reset-btn" onclick="resetProductDelta('${p.id}')" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
+          ${isOverridden ? `<button type="button" class="row-reset-btn" onclick="resetProductDelta(${safeIdArg})" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>` : ''}
         </td>
       </tr>
     `;
